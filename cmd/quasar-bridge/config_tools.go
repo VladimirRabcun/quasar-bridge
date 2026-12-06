@@ -32,6 +32,7 @@ type voiceSetting struct {
 // process commands, unreviewed network endpoints or filesystem paths.
 // Light-music endpoints below have explicit private-address validation.
 var voiceSettings = []voiceSetting{
+	{"diagnostics.embed_origin", "Адрес Home Assistant, которому разрешено встраивать Bridge: http(s)://IP:порт без пути и завершающего слеша. Пустая строка запрещает встраивание. Требуется перезапуск.", "QUASAR_DIAGNOSTICS_EMBED_ORIGIN", true},
 	{"lightmusic.capture_backend", "Захват аудио: midi_dmix — проверенный цифровой тракт Миди; другие модели пока не поддерживаются.", "", true},
 	{"lightmusic.preset", "Номер музыкальной предустановки WLED: целое число 1..250.", "", true},
 	{"lightmusic.segments", "Массив ID сегментов WLED для применения настроек HA; без настроек HA можно оставить [].", "", true},

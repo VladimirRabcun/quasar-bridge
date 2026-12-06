@@ -15,6 +15,7 @@ function saveQueryDialog(id) {
 }
 const logState = { cursor: 0, run: "", rows: [], paused: false, busy: false };
 const settingLabels = {
+ "diagnostics.embed_origin":"Адрес HA для встраивания",
 "lightmusic.capture_backend":"Источник аудио",
 "lightmusic.preset":"Музыкальная предустановка WLED",
 "lightmusic.segments":"Сегменты WLED",

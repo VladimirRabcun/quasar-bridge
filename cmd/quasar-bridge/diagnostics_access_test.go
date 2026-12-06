@@ -42,7 +42,7 @@ func TestDiagnosticsNetworkAccessAppliesThroughVoiceTools(t *testing.T) {
 		if _, err := tools.Call(t.Context(), "apply_quasar_bridge_config", `{"action":"reload"}`); err != nil {
 			t.Fatal(err)
 		}
-		value, err = tools.Call(t.Context(), "get_quasar_bridge_config", `{"section":"diagnostics"}`)
+		value, err = tools.Call(t.Context(), "get_quasar_bridge_config", `{"section":"diagnostics.network_access"}`)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -37,3 +37,15 @@ func TestDiagnosticsEmbeddingInvalidOrigin(t *testing.T) {
 		}
 	}
 }
+
+func TestDiagnosticsEmbeddingConfigurationValidation(t *testing.T) {
+	for _, value := range []string{`"*"`, `"http://198.51.100.10:8123/path"`} {
+		if _, err := parseConfig([]byte(`{"mode":"observe","diagnostics":{"embed_origin":`+value+`}}`), false); err == nil {
+			t.Fatal("invalid embedding origin accepted")
+		}
+	}
+	c, err := parseConfig([]byte(`{"mode":"observe","diagnostics":{"embed_origin":"http://198.51.100.10:8123"}}`), false)
+	if err != nil || c.Diagnostics.EmbedOrigin != "http://198.51.100.10:8123" {
+		t.Fatalf("valid config rejected: %v", err)
+	}
+}

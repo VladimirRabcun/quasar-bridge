@@ -411,3 +411,7 @@ ALAC декодируется библиотекой `saprobe-alac` под Apach
 
 Rooted Midi speakers can send the playback spectrum to WLED from inside Bridge.
 The optional module is disabled by default; see [configuration and migration](docs/lightmusic.md).
+
+### Home Assistant panel
+
+See [embedding the Bridge panel in Home Assistant](docs/ha-panel.md).

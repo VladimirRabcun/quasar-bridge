@@ -73,6 +73,7 @@ func main() {
 		os.Exit(1)
 	}
 
+	configuredDiagnosticsEmbeddingOrigin = cfg.Diagnostics.EmbedOrigin
 	diagnostics := 0
 	if *query != "" {
 		diagnostics++

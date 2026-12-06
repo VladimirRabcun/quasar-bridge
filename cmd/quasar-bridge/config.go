@@ -26,8 +26,9 @@ type progressConfig struct {
 }
 
 type diagnosticsConfig struct {
-	NetworkAccess bool `json:"network_access"`
-	Port          int  `json:"port"`
+	EmbedOrigin   string `json:"embed_origin"`
+	NetworkAccess bool   `json:"network_access"`
+	Port          int    `json:"port"`
 }
 
 type config struct {
@@ -80,7 +81,8 @@ func parseConfig(raw []byte, modelOptional bool) (config, error) {
 		return cfg, errors.New("invalid configuration JSON")
 	}
 	for name, target := range map[string]*string{
-		"QUASAR_LISTEN": &cfg.Listen, "QUASAR_UPSTREAM": &cfg.Upstream,
+		"QUASAR_DIAGNOSTICS_EMBED_ORIGIN": &cfg.Diagnostics.EmbedOrigin,
+		"QUASAR_LISTEN":                   &cfg.Listen, "QUASAR_UPSTREAM": &cfg.Upstream,
 		"QUASAR_TLS_CERT": &cfg.TLSCert, "QUASAR_TLS_KEY": &cfg.TLSKey,
 		"QUASAR_MODE": &cfg.Mode, "QUASAR_LLM_BASE_URL": &cfg.LLMBaseURL,
 		"QUASAR_LLM_SYSTEM_PROMPT": &cfg.LLMSystemPrompt,
@@ -211,6 +213,9 @@ func parseConfig(raw []byte, modelOptional bool) (config, error) {
 	}
 	if cfg.LocalProgress.AfterMS < 100 || cfg.LocalProgress.AfterMS > 10000 || cfg.LocalProgress.IntervalMS < 1000 || cfg.LocalProgress.IntervalMS > 10000 {
 		return cfg, errors.New("invalid local_progress timing")
+	}
+	if cfg.Diagnostics.EmbedOrigin != "" && parseDiagnosticsEmbeddingOrigin(cfg.Diagnostics.EmbedOrigin) == "" {
+		return cfg, errors.New("diagnostics.embed_origin must be an exact http(s) origin with numeric IP, without path")
 	}
 	if cfg.Diagnostics.Port < 1 || cfg.Diagnostics.Port > 65535 {
 		return cfg, errors.New("diagnostics.port must be in 1..65535")

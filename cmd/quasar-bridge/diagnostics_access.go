@@ -48,8 +48,17 @@ func diagnosticsAccess(network func() bool, next http.HandlerFunc) http.HandlerF
 }
 
 // Opt-in embedding permits one exact numeric origin; API same-origin checks stay intact.
+// Set once during startup; configuration changes require a restart.
+var configuredDiagnosticsEmbeddingOrigin string
+
 func diagnosticsEmbeddingOrigin() string {
-	raw := os.Getenv("QUASAR_DIAGNOSTICS_EMBED_ORIGIN")
+	raw := configuredDiagnosticsEmbeddingOrigin
+	if raw == "" {
+		raw = os.Getenv("QUASAR_DIAGNOSTICS_EMBED_ORIGIN")
+	}
+	return parseDiagnosticsEmbeddingOrigin(raw)
+}
+func parseDiagnosticsEmbeddingOrigin(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil || u.User != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.Path != "" {
 		return ""
