@@ -4,6 +4,8 @@ import (
 	"net"
 	"net/http"
 	"net/netip"
+	"net/url"
+	"os"
 	"strings"
 )
 
@@ -24,16 +26,36 @@ func diagnosticsAccess(network func() bool, next http.HandlerFunc) http.HandlerF
 		if r.TLS != nil {
 			scheme = "https"
 		}
+		embeddingOrigin := diagnosticsEmbeddingOrigin()
+		ref, refErr := url.Parse(r.Referer())
+		embeddedDocument := networkEnabled && embeddingOrigin != "" && r.Method == http.MethodGet && r.Header.Get("Sec-Fetch-Dest") == "iframe" && refErr == nil && ref.Scheme+"://"+ref.Host == embeddingOrigin
 		origin := r.Header.Get("Origin")
 		if err != nil || parseErr != nil || (!localhost && hostErr != nil) ||
 			(!networkEnabled && (!ip.Unmap().IsLoopback() || (!localhost && !hostIP.Unmap().IsLoopback()))) ||
-			r.Header.Get("Sec-Fetch-Site") == "cross-site" || (origin != "" && origin != scheme+"://"+r.Host) {
+			(r.Header.Get("Sec-Fetch-Site") == "cross-site" && !embeddedDocument) || (origin != "" && origin != scheme+"://"+r.Host && !(embeddedDocument && origin == embeddingOrigin)) {
 			http.Error(w, "Diagnostics access denied; localhost is required unless network access is enabled.", http.StatusForbidden)
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		ancestors := "'none'"
+		if embeddingOrigin != "" {
+			ancestors = embeddingOrigin
+		}
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors "+ancestors+"; base-uri 'none'; form-action 'none'")
 		next(w, r)
 	}
+}
+
+// Opt-in embedding permits one exact numeric origin; API same-origin checks stay intact.
+func diagnosticsEmbeddingOrigin() string {
+	raw := os.Getenv("QUASAR_DIAGNOSTICS_EMBED_ORIGIN")
+	u, err := url.Parse(raw)
+	if err != nil || u.User != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.RawQuery != "" || u.Fragment != "" || u.Path != "" {
+		return ""
+	}
+	if _, err := netip.ParseAddr(u.Hostname()); err != nil {
+		return ""
+	}
+	return u.Scheme + "://" + u.Host
 }
